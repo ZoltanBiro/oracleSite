@@ -9,10 +9,17 @@ const MongoStore = require('connect-mongo');
 const connectDB = require('./config/db');
 const mainRoutes = require('./routes/main');
 const labsRoutes = require('./routes/labs');
+const createNztApp = require('./nzt');
 
 const app = express();
 app.set('trust proxy',1);
 const PORT = process.env.PORT || 3000;
+
+// Mount NZT BEFORE the parent's EJS layout and session middleware.
+// NZT owns its own views, assets, content, and error pages.
+app.use('/nzt', createNztApp({
+  returnLink: { href: '/labs', label: '← Labs', footerLabel: 'Back to Labs' },
+}));
 
 // ---------- View engine ----------
 app.set('view engine', 'ejs');

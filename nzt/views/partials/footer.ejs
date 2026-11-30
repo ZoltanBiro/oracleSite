@@ -1,0 +1,36 @@
+<footer class="site-footer">
+
+    <div class="shell site-footer__inner">
+  
+      <div class="site-footer__identity">
+  
+        <strong>
+          New Zork Times
+        </strong>
+  
+        <p>
+          An occasionally published paper from somewhere else.
+        </p>
+  
+      </div>
+  
+  
+      <div class="site-footer__links">
+  
+        <a href="<%= nztPath('/') %>">
+          Front Page
+        </a>
+  
+        <a href="<%= nztPath('/archive') %>">
+          Archive
+        </a>
+  
+        <% if (returnLink) { %>
+        <a href="<%= returnLink.href %>"><%= returnLink.footerLabel || 'Back to Labs' %></a>
+        <% } %>
+  
+      </div>
+  
+    </div>
+  
+  </footer>

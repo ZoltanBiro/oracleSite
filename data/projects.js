@@ -39,7 +39,7 @@ module.exports = [
     year: '2026',
     status: 'Live',
     type: 'case-study',
-    image: '/assets/main/images/nzt-preview.webp',
+    image: '/nzt/assets/images/nzt-preview.webp',
     imageAlt: 'Illustrated newspaper artwork from New Zork Times',
     imageCaption: '02 / A fictional publication, presented like a real one',
     summary: 'A JSON-driven newspaper project that turns separately authored articles and issues into a browsable publication.',

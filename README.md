@@ -71,3 +71,14 @@ instance constraint — adjust once you move to a bigger box.
    passwords with `bcrypt` before storing them.
 5. Add an entry to the `apps` array in `routes/labs.js` so it shows up on
    the Labs landing page.
+
+## New Zork Times (portable application)
+
+`/nzt` is mounted from the self-contained `nzt/` application directory.
+The app owns its routes, EJS templates/layout, static assets, JSON articles
+and issues, standalone server, dependencies, and tests. See
+[`nzt/README.md`](nzt/README.md) for mounting, standalone use, publishing,
+and testing instructions. To deploy this refactor into an already-upgraded
+Node 26 / Express 5 repository, preserve that repository's updated root
+`package.json` and `package-lock.json` rather than replacing them with the
+older manifests contained in this October source snapshot.
