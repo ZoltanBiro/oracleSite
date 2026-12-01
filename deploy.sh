@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 # Run from the production checkout: ./scripts/deploy.sh
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 info() { printf '\n==> %s\n' "$*"; }
