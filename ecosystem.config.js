@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'personal-site',
-      script: './app.js',
+      script: './server.js',
       instances: 1,
       exec_mode: 'fork', // single instance is fine for a 1 OCPU/1GB box
       watch: false,

@@ -1,84 +1,46 @@
-# Personal Site
+# Personal site (zoltanbiro.ca)
 
-Two sections, one Express app:
+Express 5 / EJS parent website for Home, About, Projects, Resume, Blog and Labs. The independent New Zork Times application lives entirely in `nzt/` and mounts at `/nzt`. `ARCHIVE/` and `claude_context/` are intentionally preserved historical records.
 
-- **Main site** (`/`) — static portfolio. No database.
-- **Labs** (`/labs`) — sandbox of small experiments. Uses MongoDB, gets its
-  own layout/CSS so it visually reads as distinct from the main site.
+## Architecture
 
-## Structure
+- `app.js`: exports `createApp()`; configures the parent EJS pages, static mounts, security headers, HTTP logging, `/healthz` and parent 404/error pages. NZT mounts before parent middleware.
+- `server.js`: loads `.env`, starts HTTP listening, handles graceful termination.
+- `routes/main.js`, `routes/labs.js`: parent page routes.
+- `data/projects.js`, `data/posts.js`, `data/site-links.js`: parent-only content.
+- `middleware/errors.js`, `middleware/logging.js`: parent-only request concerns.
+- `nzt/`: portable NZT app, with its own content, templates, assets, and tests; not modified by this refactor.
 
-```
-app.js                  Entry point — wires up view engine, static assets,
-                         sessions, DB connection, routes, error handling
-config/
-  db.js                 Mongo connection (Labs-only; main site ignores this)
-routes/
-  main.js               Main site route stubs (/, /projects, /resume, /contact)
-  labs.js               Labs landing route + where you'll mount individual
-                         labs apps as sub-routers
-models/                 One subfolder per labs app (see models/README.md)
-views/
-  layouts/
-    main-layout.ejs      Shared shell for main site pages
-    labs-layout.ejs       Shared shell for labs pages (distinct look)
-  partials/
-    main/                Header/footer for main site
-    labs/                Header/footer for labs
-  main/                  Main site page templates
-  labs/                  Labs page templates
-public/
-  main/{css,js}          Assets served at /assets/main/...
-  labs/{css,js}          Assets served at /assets/labs/...
-ecosystem.config.js      pm2 process config
-.env.example             Copy to .env and fill in
-```
+There is no parent MongoDB connection or session middleware. Any future app that needs sessions or database persistence should own those dependencies and configure them locally.
 
-## Local setup
+## Install and run
+
+Node 26 is the intended runtime (`nvm use` reads `.nvmrc`). **The uploaded source still had an Express 4 lockfile; it was removed because registry access was unavailable during the refactor.** Generate a new, matching lockfile on an internet-connected development machine before deploying:
 
 ```bash
+nvm use
 npm install
-cp .env.example .env    # then edit values, especially SESSION_SECRET
-npm run dev              # nodemon, auto-restarts on changes
+npm ci
+npm test
+npm run dev
 ```
 
-
-MongoDB isn't required to run the main site. If `MONGO_URI` is unset, the
-app logs a warning and falls back to an in-memory session store — fine for
-early development, not for production or for any labs app that touches the
-DB.
-
-## Deploying with pm2
+Then, in another terminal:
 
 ```bash
-npm install --production
-pm2 start ecosystem.config.js
-pm2 save
-pm2 startup             # follow the printed instructions to persist across reboots
+npm run smoke
 ```
 
-`ecosystem.config.js` caps memory at 400MB per the Oracle Free Tier 1GB
-instance constraint — adjust once you move to a bigger box.
+The smoke test assumes the local site is on `http://127.0.0.1:3000` (override with `SITE_URL`). Visit `/nzt` and check the pages and asset links as well. Commit the newly generated `package-lock.json` alongside the changes. For production, use `npm ci --omit=dev` **after** committing the new lockfile.
 
-## Adding a new Labs app
+## Environment and deployment
 
-1. Add a route file: `routes/labs/<app-slug>.js`, mount it in `routes/labs.js`.
-2. Add views under `views/labs/<app-slug>/`.
-3. If it needs its own data, add `models/<app-slug>/` (see `models/README.md`
-   for the collection-naming convention).
-4. If it needs auth, use the session middleware already set up in `app.js`
-   (`express-session` + `connect-mongo`) — check `req.session.user` and hash
-   passwords with `bcrypt` before storing them.
-5. Add an entry to the `apps` array in `routes/labs.js` so it shows up on
-   the Labs landing page.
+Copy `.env.example` to `.env` locally. On the Oracle VM retain `PORT=8080`, `NODE_ENV=production`, and `HOST=127.0.0.1` so Nginx can reach Express over localhost. No session secret or MongoDB URI is required by the parent site.
 
-## New Zork Times (portable application)
+The PM2 ecosystem file now starts `server.js`, rather than `app.js`. After deploying the tested source, run `pm2 restart personal-site --update-env`, verify `pm2 status` and `/healthz`, and check the existing public routes. Nginx, Certbot and the independent NZT module are not changed by this source refactor.
 
-`/nzt` is mounted from the self-contained `nzt/` application directory.
-The app owns its routes, EJS templates/layout, static assets, JSON articles
-and issues, standalone server, dependencies, and tests. See
-[`nzt/README.md`](nzt/README.md) for mounting, standalone use, publishing,
-and testing instructions. To deploy this refactor into an already-upgraded
-Node 26 / Express 5 repository, preserve that repository's updated root
-`package.json` and `package-lock.json` rather than replacing them with the
-older manifests contained in this October source snapshot.
+PM2 collects JSON logs emitted by Pino. Logs intentionally exclude request bodies, headers, cookies, and query values. Set `LOG_LEVEL=warn` to reduce non-error log volume on the small VM. Parent pages use Helmet security headers; verify external Google Fonts load correctly in the browser.
+
+## Checks
+
+`npm test` runs Node built-in offline source checks. `npm run smoke` performs real HTTP route, asset and header tests against a running site. No actual HTTP test was run in the offline editing environment; verify locally before production deployment.
